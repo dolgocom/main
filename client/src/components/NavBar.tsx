@@ -16,14 +16,14 @@ export default function NavBar() {
   return (
     <nav style={{
       position: 'fixed',
-      bottom: 0,
-      left: 0,
-      right: 0,
-      background: 'rgba(15,15,26,0.95)',
-      backdropFilter: 'blur(20px)',
-      borderTop: '1px solid rgba(255,255,255,0.08)',
+      bottom: 0, left: 0, right: 0,
+      background: 'rgba(8,8,16,0.92)',
+      backdropFilter: 'blur(24px)',
+      WebkitBackdropFilter: 'blur(24px)',
+      borderTop: '1px solid rgba(255,255,255,0.07)',
       display: 'flex',
-      padding: '8px 0 max(8px, env(safe-area-inset-bottom))',
+      paddingBottom: 'calc(max(12px, env(safe-area-inset-bottom)))',
+      paddingTop: 10,
       zIndex: 100,
     }}>
       {tabs.map(tab => {
@@ -34,18 +34,28 @@ export default function NavBar() {
             onClick={() => { haptic(); navigate(tab.path) }}
             style={{
               flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 3,
-              padding: '4px 0',
+              display: 'flex', flexDirection: 'column',
+              alignItems: 'center', gap: 4,
+              padding: '2px 0 4px',
               background: 'none',
-              color: active ? '#6c63ff' : '#64748b',
+              color: active ? '#a78bfa' : '#3d4565',
               transition: 'color 0.15s',
+              position: 'relative',
             }}
           >
-            <span style={{ fontSize: 22 }}>{tab.icon}</span>
-            <span style={{ fontSize: 10, fontWeight: active ? 700 : 400 }}>{tab.label}</span>
+            {active && (
+              <span style={{
+                position: 'absolute', top: -10, left: '50%',
+                transform: 'translateX(-50%)',
+                width: 28, height: 3, borderRadius: 2,
+                background: 'linear-gradient(90deg, #7c6bff, #a78bfa)',
+              }} />
+            )}
+            <span style={{ fontSize: 22, lineHeight: 1 }}>{tab.icon}</span>
+            <span style={{
+              fontSize: 10, fontWeight: active ? 700 : 400,
+              letterSpacing: 0.3,
+            }}>{tab.label}</span>
           </button>
         )
       })}

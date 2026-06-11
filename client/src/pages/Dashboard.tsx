@@ -3,48 +3,42 @@ import { apiClient, DigestResponse } from '../utils/api'
 import { useTelegram } from '../hooks/useTelegram'
 import { useNavigate } from 'react-router-dom'
 
-function ScoreRing({ score, status }: { score: number; status: string }) {
-  const color = status === 'alert' ? '#f87171' : status === 'watch' ? '#fbbf24' : '#34d399'
-  const size = 100
-  const r = 42
+function ReadinessRing({ score, status }: { score: number; status: string }) {
+  const color = status === 'alert' ? '#ff5b6b' : status === 'watch' ? '#f59e0b' : '#22d3a3'
+  const glow = status === 'alert' ? 'rgba(255,91,107,0.4)' : status === 'watch' ? 'rgba(245,158,11,0.4)' : 'rgba(34,211,163,0.4)'
+  const size = 110
+  const r = 46
   const c = 2 * Math.PI * r
   const offset = c - (score / 100) * c
 
   return (
-    <div style={{ position: 'relative', width: size, height: size }}>
+    <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx={50} cy={50} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={8} />
+        <circle cx={55} cy={55} r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={9} />
         <circle
-          cx={50} cy={50} r={r} fill="none"
-          stroke={color} strokeWidth={8}
+          cx={55} cy={55} r={r} fill="none"
+          stroke={color} strokeWidth={9}
           strokeDasharray={c} strokeDashoffset={offset}
           strokeLinecap="round"
-          style={{ transition: 'stroke-dashoffset 1s ease' }}
+          filter={`drop-shadow(0 0 6px ${glow})`}
+          style={{ transition: 'stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)' }}
         />
       </svg>
       <div style={{
-        position: 'absolute', inset: 0, display: 'flex',
-        flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+        position: 'absolute', inset: 0,
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'
       }}>
-        <span style={{ fontSize: 26, fontWeight: 700, color }}>{score}</span>
-        <span style={{ fontSize: 10, color: '#94a3b8' }}>Готовность</span>
+        <span style={{ fontSize: 28, fontWeight: 800, color, lineHeight: 1 }}>{score}</span>
+        <span style={{ fontSize: 9, color: '#5a6480', marginTop: 3, textTransform: 'uppercase', letterSpacing: 0.8, fontWeight: 600 }}>Readiness</span>
       </div>
     </div>
   )
 }
 
-function AlertBanner({ type, message }: { type: string; message: string }) {
-  const classes: Record<string, string> = {
-    critical: 'alert-critical', warning: 'alert-warning', info: 'alert-info',
-  }
-  const icons: Record<string, string> = { critical: '🔴', warning: '🟡', info: '🟣' }
-
-  return (
-    <div className={`alert-banner ${classes[type] || 'alert-info'}`}>
-      <span>{icons[type] || '🔵'}</span>
-      <span>{message}</span>
-    </div>
-  )
+function StatusBadge({ status }: { status: string }) {
+  if (status === 'alert') return <span className="badge badge-red">⚡ Перегруз</span>
+  if (status === 'watch') return <span className="badge badge-yellow">👁 Наблюдение</span>
+  return <span className="badge badge-green">✓ Отличное</span>
 }
 
 export default function Dashboard() {
@@ -56,115 +50,123 @@ export default function Dashboard() {
 
   const now = new Date()
   const hour = now.getHours()
-  const greeting = hour < 12 ? 'Доброе утро' : hour < 17 ? 'Добрый день' : 'Добрый вечер'
-  const today = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
+  const greeting = hour < 6 ? 'Доброй ночи' : hour < 12 ? 'Доброе утро' : hour < 17 ? 'Добрый день' : 'Добрый вечер'
+  const todayStr = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
 
-  useEffect(() => {
-    loadDigest()
-  }, [])
+  useEffect(() => { loadDigest() }, [])
 
   async function loadDigest() {
-    setLoading(true)
-    setError(null)
-    try {
-      const data = await apiClient.getDailyDigest(user?.id)
-      setDigest(data)
-    } catch (e) {
-      setError('Не удалось загрузить дайджест. Проверьте соединение.')
-    } finally {
-      setLoading(false)
-    }
+    setLoading(true); setError(null)
+    try { setDigest(await apiClient.getDailyDigest(user?.id)) }
+    catch { setError('Не удалось загрузить дайджест') }
+    finally { setLoading(false) }
   }
 
   if (loading) {
     return (
-      <div className="page">
-        <div className="loading">
-          <div className="spinner" />
-          <span>Orchestrator собирает данные…</span>
+      <div className="page" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{
+            width: 64, height: 64, borderRadius: 20,
+            background: 'linear-gradient(135deg, #7c6bff, #a78bfa)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: 28, margin: '0 auto 20px',
+            boxShadow: '0 12px 32px rgba(124,107,255,0.35)'
+          }}>🧠</div>
+          <div className="spinner" style={{ margin: '0 auto 14px' }} />
+          <p style={{ color: '#a0aec8', fontSize: 14 }}>Orchestrator собирает данные…</p>
         </div>
       </div>
     )
   }
 
-  if (error) {
+  if (error || !digest) {
     return (
-      <div className="page">
+      <div className="page" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '80vh' }}>
         <div className="empty-state">
-          <div className="empty-state-icon">⚠️</div>
-          <div className="empty-state-text">{error}</div>
-          <button className="btn btn-primary" style={{ marginTop: 20 }} onClick={loadDigest}>
-            Повторить
-          </button>
+          <span className="empty-icon">⚠️</span>
+          <p className="empty-text" style={{ marginBottom: 24 }}>{error}</p>
+          <button className="btn btn-primary" style={{ width: 'auto', paddingLeft: 32, paddingRight: 32 }} onClick={loadDigest}>Повторить</button>
         </div>
       </div>
     )
   }
-
-  if (!digest) return null
 
   return (
-    <div className="page fade-in">
+    <div className="page fade-up">
       {/* Header */}
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ fontSize: 13, color: '#94a3b8', marginBottom: 4 }}>
-          {today.charAt(0).toUpperCase() + today.slice(1)}
-        </div>
-        <h1 style={{ fontSize: 24, fontWeight: 700 }}>
-          {greeting}{user?.first_name ? `, ${user.first_name}` : ''}
+      <div style={{ marginBottom: 24, marginTop: 8 }}>
+        <p style={{ fontSize: 13, color: '#5a6480', marginBottom: 6, fontWeight: 500 }}>
+          {todayStr.charAt(0).toUpperCase() + todayStr.slice(1)}
+        </p>
+        <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: -0.8, lineHeight: 1.1 }}>
+          {greeting}{user?.first_name ? `,` : ''}<br />
+          {user?.first_name || 'LOS System'}
         </h1>
       </div>
 
       {/* Alerts */}
       {digest.alerts.map((a, i) => (
-        <AlertBanner key={i} type={a.type} message={a.message} />
+        <div key={i} className={`alert alert-${a.type}`}>
+          <span style={{ flexShrink: 0 }}>{a.type === 'critical' ? '🔴' : a.type === 'warning' ? '🟡' : '🟣'}</span>
+          <span>{a.message}</span>
+        </div>
       ))}
 
       {/* Checklist CTA */}
       {!digest.checklist_submitted && (
-        <div className="card" style={{
-          background: 'linear-gradient(135deg, rgba(108,99,255,0.2), rgba(167,139,250,0.1))',
-          border: '1px solid rgba(108,99,255,0.3)',
-          cursor: 'pointer',
-        }} onClick={() => navigate('/checklist')}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ fontSize: 32 }}>📋</span>
-            <div>
-              <div style={{ fontWeight: 600, marginBottom: 2 }}>Утренний чеклист не заполнен</div>
-              <div style={{ fontSize: 13, color: '#94a3b8' }}>Внесите данные для точного анализа →</div>
-            </div>
+        <div
+          onClick={() => navigate('/checklist')}
+          style={{
+            background: 'linear-gradient(135deg, rgba(124,107,255,0.18), rgba(167,139,250,0.08))',
+            border: '1px solid rgba(124,107,255,0.3)',
+            borderRadius: 20, padding: 18, marginBottom: 12,
+            display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer',
+          }}
+        >
+          <div style={{
+            width: 48, height: 48, borderRadius: 14, flexShrink: 0,
+            background: 'rgba(124,107,255,0.2)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22
+          }}>📋</div>
+          <div style={{ flex: 1 }}>
+            <p style={{ fontWeight: 700, fontSize: 15, marginBottom: 3 }}>Чеклист не заполнен</p>
+            <p style={{ fontSize: 13, color: '#a0aec8' }}>Внесите данные → точный анализ</p>
           </div>
+          <span style={{ color: '#7c6bff', fontSize: 18 }}>›</span>
         </div>
       )}
 
-      {/* Neuro & Bio Status */}
+      {/* Neuro & Bio */}
       <div className="card">
         <div className="card-title">🧬 Neuro & Bio Status</div>
-        <div style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
-          <ScoreRing score={digest.readiness.score} status={digest.readiness.status} />
-          <div style={{ flex: 1 }}>
-            <span className={`badge badge-${digest.readiness.status === 'alert' ? 'red' : digest.readiness.status === 'watch' ? 'yellow' : 'green'}`} style={{ marginBottom: 8, display: 'inline-flex' }}>
-              {digest.readiness.status === 'alert' ? '⚠️ Перегруз' : digest.readiness.status === 'watch' ? '👀 Наблюдение' : '✅ Хорошее'}
-            </span>
-            <p style={{ fontSize: 14, color: '#cbd5e1', lineHeight: 1.5 }}>
+        <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
+          <ReadinessRing score={digest.readiness.score} status={digest.readiness.status} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <StatusBadge status={digest.readiness.status} />
+            <p style={{ fontSize: 14, color: '#c4ccdd', lineHeight: 1.6, marginTop: 10 }}>
               {digest.readiness.recommendation}
             </p>
-            {digest.readiness.signal_type === 'urgent' && (
-              <span className="badge badge-red" style={{ marginTop: 8 }}>СРОЧНО</span>
-            )}
           </div>
         </div>
 
         {digest.readiness.recovery_actions?.length > 0 && (
           <>
             <div className="divider" />
-            <div style={{ fontSize: 13, color: '#94a3b8', marginBottom: 8 }}>Действия для восстановления:</div>
-            {digest.readiness.recovery_actions.map((action, i) => (
-              <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 6, fontSize: 14 }}>
-                <span style={{ color: '#34d399' }}>•</span>
-                <span>{action}</span>
-              </div>
-            ))}
+            <p style={{ fontSize: 11, color: '#5a6480', textTransform: 'uppercase', letterSpacing: 1, fontWeight: 700, marginBottom: 10 }}>
+              Восстановление
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {digest.readiness.recovery_actions.map((a, i) => (
+                <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <div style={{
+                    width: 6, height: 6, borderRadius: '50%', flexShrink: 0,
+                    background: 'var(--green)'
+                  }} />
+                  <span style={{ fontSize: 14, color: '#c4ccdd' }}>{a}</span>
+                </div>
+              ))}
+            </div>
           </>
         )}
       </div>
@@ -172,17 +174,25 @@ export default function Dashboard() {
       {/* Schedule */}
       {digest.neuro.suggested_window && (
         <div className="card">
-          <div className="card-title">🗓️ Оптимальный график</div>
-          <div style={{ display: 'flex', align: 'center', gap: 10, marginBottom: 10 }}>
-            <span style={{ fontSize: 13, color: '#94a3b8' }}>Пик продуктивности:</span>
-            <span className="badge badge-purple">{digest.neuro.suggested_window}</span>
+          <div className="card-title">⏰ Оптимальный график</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+            <div style={{
+              background: 'rgba(124,107,255,0.15)', border: '1px solid rgba(124,107,255,0.25)',
+              borderRadius: 12, padding: '8px 16px',
+            }}>
+              <span style={{ fontSize: 16, fontWeight: 800, color: '#a78bfa' }}>{digest.neuro.suggested_window}</span>
+            </div>
+            <span style={{ fontSize: 13, color: '#5a6480' }}>пик продуктивности</span>
           </div>
-          <p style={{ fontSize: 14, color: '#cbd5e1', lineHeight: 1.5 }}>{digest.neuro.recommendation}</p>
+          <p style={{ fontSize: 14, color: '#c4ccdd', lineHeight: 1.6 }}>{digest.neuro.recommendation}</p>
+
           {digest.neuro.protected_blocks?.length > 0 && (
             <>
               <div className="divider" />
-              <div style={{ fontSize: 13, color: '#94a3b8', marginBottom: 8 }}>Защищённые блоки:</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: 4 }}>
+              <p style={{ fontSize: 11, color: '#5a6480', textTransform: 'uppercase', letterSpacing: 1, fontWeight: 700, marginBottom: 10 }}>
+                Защищённые блоки
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: 6 }}>
                 {digest.neuro.protected_blocks.map((b, i) => (
                   <span key={i} className="tag">⚪ {b}</span>
                 ))}
@@ -192,40 +202,28 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Esoteric */}
-      {digest.esoteric && (
-        <div className="card">
-          <div className="card-title">✨ Эзотерический прогноз</div>
-          <div style={{ marginBottom: 8 }}>
-            <span className="badge badge-purple">{digest.esoteric.quality}</span>
-          </div>
-          <p style={{ fontSize: 14, color: '#cbd5e1', lineHeight: 1.5 }}>
-            {digest.esoteric.reasoning}
-          </p>
-        </div>
-      )}
-
       {/* Decision Priorities */}
       {digest.decision && (
         <div className="card">
           <div className="card-title">🎯 Приоритеты дня</div>
-          {digest.decision.priorities.map((p, i) => (
-            <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 10, alignItems: 'flex-start' }}>
-              <div style={{
-                width: 24, height: 24, borderRadius: '50%', flexShrink: 0,
-                background: i === 0 ? '#6c63ff' : i === 1 ? '#a78bfa' : '#4c1d95',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 12, fontWeight: 700,
-              }}>
-                {i + 1}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {digest.decision.priorities.map((p, i) => (
+              <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                <div style={{
+                  width: 26, height: 26, borderRadius: 8, flexShrink: 0,
+                  background: i === 0 ? 'linear-gradient(135deg, #7c6bff, #a78bfa)'
+                    : i === 1 ? 'rgba(124,107,255,0.3)' : 'rgba(255,255,255,0.08)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 12, fontWeight: 800, color: i < 2 ? 'white' : '#a0aec8'
+                }}>{i + 1}</div>
+                <p style={{ fontSize: 14, color: i === 0 ? '#f8f9ff' : '#c4ccdd', lineHeight: 1.5, flex: 1, paddingTop: 3 }}>{p}</p>
               </div>
-              <div style={{ fontSize: 14, color: '#e2e8f0', lineHeight: 1.5 }}>{p}</div>
-            </div>
-          ))}
+            ))}
+          </div>
           {digest.decision.recommendation && (
             <>
               <div className="divider" />
-              <p style={{ fontSize: 13, color: '#94a3b8', lineHeight: 1.5 }}>
+              <p style={{ fontSize: 13, color: '#a0aec8', lineHeight: 1.6 }}>
                 💡 {digest.decision.recommendation}
               </p>
             </>
@@ -233,7 +231,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <button className="btn btn-outline" onClick={loadDigest} style={{ marginTop: 8 }}>
+      <button className="btn btn-secondary" onClick={loadDigest} style={{ marginTop: 4 }}>
         🔄 Обновить дайджест
       </button>
     </div>
