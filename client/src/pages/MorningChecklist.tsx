@@ -5,20 +5,20 @@ import { useTelegram } from '../hooks/useTelegram'
 function SliderRow({ label, emoji, value, onChange }: {
   label: string; emoji: string; value: number; onChange: (v: number) => void
 }) {
-  const color = value <= 3 ? '#ff5b6b' : value <= 6 ? '#f59e0b' : '#22d3a3'
+  const color = value <= 3 ? '#e05555' : value <= 6 ? '#d4a017' : '#1db96a'
   const pct = ((value - 1) / 9) * 100
 
   return (
-    <div style={{ paddingBottom: 18, borderBottom: '1px solid rgba(255,255,255,0.07)', marginBottom: 18 }}>
+    <div style={{ paddingBottom: 18, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 18 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 18 }}>{emoji}</span>
-          <span style={{ fontSize: 15, fontWeight: 500, color: '#e0e6f5' }}>{label}</span>
+          <span style={{ fontSize: 15, fontWeight: 500, color: '#d0dcd3' }}>{label}</span>
         </div>
         <div style={{
           minWidth: 42, height: 42, borderRadius: 12,
-          background: `${color}22`,
-          border: `1.5px solid ${color}44`,
+          background: `${color}18`,
+          border: `1.5px solid ${color}38`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontWeight: 800, fontSize: 18, color
         }}>{value}</div>
@@ -27,16 +27,14 @@ function SliderRow({ label, emoji, value, onChange }: {
         <div style={{
           position: 'absolute', top: '50%', left: 0,
           width: `${pct}%`, height: 6, borderRadius: 3,
-          background: `linear-gradient(90deg, ${color}88, ${color})`,
+          background: `linear-gradient(90deg, ${color}70, ${color})`,
           transform: 'translateY(-50%)', pointerEvents: 'none', zIndex: 1,
           transition: 'width 0.15s ease'
         }} />
-        <input
-          type="range" min={1} max={10} step={1} value={value}
-          onChange={e => onChange(Number(e.target.value))}
-        />
+        <input type="range" min={1} max={10} step={1} value={value}
+          onChange={e => onChange(Number(e.target.value))} />
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 11, color: '#5a6480' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 11, color: '#4a5c50' }}>
         <span>Низкий</span><span>Средний</span><span>Высокий</span>
       </div>
     </div>
@@ -50,10 +48,9 @@ function ToggleRow({ label, emoji, value, onChange, description }: {
     <div className="toggle-row">
       <div>
         <span className="toggle-label">
-          <span style={{ fontSize: 20 }}>{emoji}</span>
-          {label}
+          <span style={{ fontSize: 20 }}>{emoji}</span>{label}
         </span>
-        {description && <p style={{ fontSize: 12, color: '#5a6480', marginTop: 2, marginLeft: 30 }}>{description}</p>}
+        {description && <p style={{ fontSize: 12, color: '#4a5c50', marginTop: 2, marginLeft: 30 }}>{description}</p>}
       </div>
       <label className="toggle">
         <input type="checkbox" checked={value} onChange={e => onChange(e.target.checked)} />
@@ -68,7 +65,6 @@ export default function MorningChecklist() {
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
   const [form, setForm] = useState<ChecklistData>({
     energy: 5, focus: 5, mood: 5,
     workout: false, massage: false, alcohol: false,
@@ -76,19 +72,16 @@ export default function MorningChecklist() {
   })
 
   function update<K extends keyof ChecklistData>(key: K, val: ChecklistData[K]) {
-    setForm(p => ({ ...p, [key]: val }))
-    haptic('light')
+    setForm(p => ({ ...p, [key]: val })); haptic('light')
   }
 
   async function handleSubmit() {
     setLoading(true); setError(null)
     try {
       await apiClient.submitChecklist({ ...form, telegramUserId: user?.id })
-      notify('success')
-      setSubmitted(true)
+      notify('success'); setSubmitted(true)
     } catch {
-      notify('error')
-      setError('Не удалось отправить данные. Попробуйте снова.')
+      notify('error'); setError('Не удалось отправить данные. Попробуйте снова.')
     } finally { setLoading(false) }
   }
 
@@ -100,41 +93,38 @@ export default function MorningChecklist() {
       }}>
         <div style={{
           width: 80, height: 80, borderRadius: 24,
-          background: 'linear-gradient(135deg, #22d3a3, #34d399)',
+          background: 'linear-gradient(135deg, #1db96a, #34d399)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 36, marginBottom: 24,
-          boxShadow: '0 16px 40px rgba(34,211,163,0.35)'
+          boxShadow: '0 16px 40px rgba(29,185,106,0.30)'
         }}>✓</div>
         <h2 style={{ fontSize: 24, fontWeight: 800, marginBottom: 10 }}>Данные приняты!</h2>
-        <p style={{ color: '#a0aec8', fontSize: 15, lineHeight: 1.7, maxWidth: 280 }}>
+        <p style={{ color: '#4a5c50', fontSize: 15, lineHeight: 1.7, maxWidth: 280 }}>
           Агенты получили ваши данные и обновят рекомендации в дайджесте.
         </p>
-        <button
-          className="btn btn-outline"
-          style={{ marginTop: 32, width: 'auto', paddingLeft: 32, paddingRight: 32 }}
-          onClick={() => setSubmitted(false)}
-        >Заполнить заново</button>
+        <button className="btn btn-outline" style={{ marginTop: 32, width: 'auto', paddingLeft: 32, paddingRight: 32 }}
+          onClick={() => setSubmitted(false)}>
+          Заполнить заново
+        </button>
       </div>
     )
   }
 
   const avgScore = Math.round((form.energy + form.focus + form.mood) / 3)
-  const avgColor = avgScore <= 3 ? '#ff5b6b' : avgScore <= 6 ? '#f59e0b' : '#22d3a3'
+  const avgColor = avgScore <= 3 ? '#e05555' : avgScore <= 6 ? '#d4a017' : '#1db96a'
 
   return (
     <div className="page fade-up">
-      {/* Header */}
       <div style={{ marginBottom: 24, marginTop: 8 }}>
-        <p style={{ fontSize: 13, color: '#5a6480', marginBottom: 6, fontWeight: 500 }}>
+        <p style={{ fontSize: 13, color: '#4a5c50', marginBottom: 6, fontWeight: 500 }}>
           {new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}
         </p>
         <h1 className="section-title">Утренний чеклист</h1>
-        <p style={{ fontSize: 14, color: '#5a6480', lineHeight: 1.5 }}>
+        <p style={{ fontSize: 14, color: '#4a5c50', lineHeight: 1.5 }}>
           Ваши данные улучшают точность анализа агентов
         </p>
       </div>
 
-      {/* State sliders */}
       <div className="card">
         <div className="card-title">🧬 Субъективное состояние</div>
         <SliderRow label="Уровень энергии" emoji="⚡" value={form.energy} onChange={v => update('energy', v)} />
@@ -143,28 +133,25 @@ export default function MorningChecklist() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 18 }}>😊</span>
-              <span style={{ fontSize: 15, fontWeight: 500, color: '#e0e6f5' }}>Настроение</span>
+              <span style={{ fontSize: 15, fontWeight: 500, color: '#d0dcd3' }}>Настроение</span>
             </div>
             <div style={{
               minWidth: 42, height: 42, borderRadius: 12,
-              background: `${(form.mood <= 3 ? '#ff5b6b' : form.mood <= 6 ? '#f59e0b' : '#22d3a3')}22`,
-              border: `1.5px solid ${(form.mood <= 3 ? '#ff5b6b' : form.mood <= 6 ? '#f59e0b' : '#22d3a3')}44`,
+              background: `${form.mood <= 3 ? '#e05555' : form.mood <= 6 ? '#d4a017' : '#1db96a'}18`,
+              border: `1.5px solid ${form.mood <= 3 ? '#e05555' : form.mood <= 6 ? '#d4a017' : '#1db96a'}38`,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontWeight: 800, fontSize: 18,
-              color: form.mood <= 3 ? '#ff5b6b' : form.mood <= 6 ? '#f59e0b' : '#22d3a3'
+              color: form.mood <= 3 ? '#e05555' : form.mood <= 6 ? '#d4a017' : '#1db96a'
             }}>{form.mood}</div>
           </div>
-          <input
-            type="range" min={1} max={10} step={1} value={form.mood}
-            onChange={e => update('mood', Number(e.target.value))}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 11, color: '#5a6480' }}>
+          <input type="range" min={1} max={10} step={1} value={form.mood}
+            onChange={e => update('mood', Number(e.target.value))} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 11, color: '#4a5c50' }}>
             <span>Низкое</span><span>Среднее</span><span>Отличное</span>
           </div>
         </div>
       </div>
 
-      {/* Activations */}
       <div className="card">
         <div className="card-title">⚡ Активации</div>
         <ToggleRow label="Тренировка" emoji="🏋️" value={form.workout} onChange={v => update('workout', v)} description="Была физическая активность" />
@@ -172,42 +159,33 @@ export default function MorningChecklist() {
         <ToggleRow label="Алкоголь" emoji="🍷" value={form.alcohol} onChange={v => update('alcohol', v)} description="Употреблял вчера/сегодня" />
       </div>
 
-      {/* Notes */}
       <div className="card">
         <div className="card-title">📝 Заметки</div>
-        <textarea
-          className="input-field"
+        <textarea className="input-field"
           placeholder="Особые обстоятельства, самочувствие, важные события…"
-          value={form.notes}
-          onChange={e => update('notes', e.target.value)}
-          rows={3}
-        />
+          value={form.notes} onChange={e => update('notes', e.target.value)} rows={3} />
       </div>
 
       {/* Summary bar */}
       <div style={{
-        background: 'rgba(255,255,255,0.04)',
-        border: '1px solid rgba(255,255,255,0.08)',
+        background: 'rgba(255,255,255,0.03)',
+        border: '1px solid rgba(255,255,255,0.07)',
         borderRadius: 20, padding: '16px 20px', marginBottom: 14,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
         <div style={{ display: 'flex', gap: 20 }}>
-          {[
-            { label: 'Энергия', value: form.energy, emoji: '⚡' },
-            { label: 'Фокус', value: form.focus, emoji: '🎯' },
-            { label: 'Настроение', value: form.mood, emoji: '😊' },
-          ].map(item => {
-            const c = item.value <= 3 ? '#ff5b6b' : item.value <= 6 ? '#f59e0b' : '#22d3a3'
+          {[{ label: 'Энергия', v: form.energy, e: '⚡' }, { label: 'Фокус', v: form.focus, e: '🎯' }, { label: 'Настроение', v: form.mood, e: '😊' }].map(item => {
+            const c = item.v <= 3 ? '#e05555' : item.v <= 6 ? '#d4a017' : '#1db96a'
             return (
               <div key={item.label} style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 11, color: '#5a6480', marginBottom: 3 }}>{item.emoji}</div>
-                <div style={{ fontSize: 20, fontWeight: 800, color: c }}>{item.value}</div>
+                <div style={{ fontSize: 11, color: '#4a5c50', marginBottom: 3 }}>{item.e}</div>
+                <div style={{ fontSize: 20, fontWeight: 800, color: c }}>{item.v}</div>
               </div>
             )
           })}
         </div>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 11, color: '#5a6480', marginBottom: 3 }}>Средний</div>
+          <div style={{ fontSize: 11, color: '#4a5c50', marginBottom: 3 }}>Средний</div>
           <div style={{ fontSize: 26, fontWeight: 800, color: avgColor }}>{avgScore}</div>
         </div>
       </div>
@@ -216,7 +194,7 @@ export default function MorningChecklist() {
 
       <button className="btn btn-primary" onClick={handleSubmit} disabled={loading}>
         {loading
-          ? <><div className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }} /> Отправляю агентам…</>
+          ? <><div className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }} />Отправляю агентам…</>
           : '✓ Отправить данные'}
       </button>
     </div>
